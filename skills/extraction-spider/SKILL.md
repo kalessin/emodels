@@ -117,6 +117,13 @@ selectors in `scrapy shell`**: [references/markdown-extraction.md](references/ma
 
 ## References
 
+- [examples/](examples/) — **runnable, self-contained worked examples** (tiny inline HTML → call →
+  asserted real output) for every engine/mode and tuning knob:
+  [`clustering_item_tiles.py`](examples/clustering_item_tiles.py) (item & tiles: label search,
+  `value_presets`, `value_filters`, `additional_regexes` regex+tid forms, `multiline_fields`),
+  [`table_listing.py`](examples/table_listing.py) (listing: `validate_result`, `constraints`,
+  `required_fields`, `max_tables`), [`combined.py`](examples/combined.py) (table+text merge). Run them
+  in the emodels venv to see each behavior.
 - [references/extract-modes.md](references/extract-modes.md) — per-mode analysis & selection guidance.
 - [references/markdown-extraction.md](references/markdown-extraction.md) — `ExtractTextResponse`
   primitives, the tuning args, selector testing, dataset generation.

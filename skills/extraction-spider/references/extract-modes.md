@@ -14,6 +14,11 @@ analysis. Two engines underlie the modes:
 So `listing` is *not* markdown clustering — it needs genuine `<table>` markup. If a "listing" is built
 from divs/cards rather than a `<table>`, treat it as **tiles** (repeated blocks) instead.
 
+Runnable worked examples for each mode live in [`../examples/`](../examples/): `item`/`tiles` in
+[`clustering_item_tiles.py`](../examples/clustering_item_tiles.py), `listing` in
+[`table_listing.py`](../examples/table_listing.py), `combined` in
+[`combined.py`](../examples/combined.py).
+
 ## The modes
 
 ### `listing` (default)

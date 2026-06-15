@@ -48,6 +48,9 @@ markdown).
 Set these on the `ExtractionSpiderParams` subclass (or per-site config). They flow into
 `extract_by_keywords` / `parse_tables_from_response` (see their docstrings in
 [cluster.py](../../../emodels/extract/cluster.py) / [table.py](../../../emodels/extract/table.py)).
+For runnable demos of most of these knobs (`value_presets`, `value_filters`, `additional_regexes`
+both forms, `multiline_fields`, `constraints`, `required_fields`, …) see
+[`../examples/`](../examples/).
 
 - **`fields`** — the target fields/keywords. In markdown terms a field is a label to search; you can
   even use markup as a field, e.g. `^#` matches a markdown heading (title), `^##` a sub-heading.
