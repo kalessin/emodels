@@ -339,6 +339,8 @@ class ExtractionSpider(Spider):
             )
             if result:
                 self._adapt_result(result, response)
+                if self._should_drop(result):
+                    return
                 uid = unique_id(result, self.args.dedupe_keywords)[0]
                 if uid in self.seen_results:
                     self.logger.warning(f"Duplicate result found with uid {uid}, skipping: {result}")
@@ -367,6 +369,23 @@ class ExtractionSpider(Spider):
         for field in self.args.drop_fields:
             result.pop(field, None)
 
+    def _should_drop(self, result: Result) -> bool:
+        """Whether a final result matches any ``drop_items`` pattern and must be discarded.
+
+        Applied across every extraction mode (listing/item/tiles/combined), not only the
+        keyword/cluster path.
+        """
+        for field, regexes in self.args.drop_items.items():
+            value = result.get(field, "")
+            for regex in regexes:
+                if re.search(regex, value):
+                    self.logger.warning(
+                        f"Dropping item because field '{field}' with value '{value}' "
+                        f"matches drop pattern '{regex}'"
+                    )
+                    return True
+        return False
+
     def extract_listing(self, response: TextResponse, do_dedupe=True, **kwargs) -> Iterable[Result]:
         response = response.replace(cls=ExtractTextResponse)
         for result in parse_tables_from_response(
@@ -381,6 +400,8 @@ class ExtractionSpider(Spider):
             result.update(cast(Dict[Keyword, Text], kwargs))
             apply_additional_regexes(self.args.additional_regexes, result, response)
             self._adapt_result(result, response)
+            if self._should_drop(result):
+                continue
             if do_dedupe and self.args.extract_mode != "hybrid":
                 uid = unique_id(result, self.args.dedupe_keywords)[0]
                 if uid in self.seen_results:
@@ -407,16 +428,7 @@ class ExtractionSpider(Spider):
         )
         for result in results:
             self._adapt_result(result, response)
-            drop_item = False
-            for field, regexes in self.args.drop_items.items():
-                for regex in regexes:
-                    if re.search(regex, result.get(field, "")):
-                        drop_item = True
-                        self.logger.warning(
-                            f"Dropping item because field '{field}' with value '{result.get(field, '')}' "
-                            f"matches drop pattern '{regex}'")
-                        break
-            if drop_item:
+            if self._should_drop(result):
                 continue
             uid = unique_id(result, self.args.dedupe_keywords)[0]
             if uid in self.seen_results:
