@@ -1,5 +1,6 @@
 import os
 import re
+import time
 from unittest import TestCase
 from typing import Dict
 
@@ -280,3 +281,20 @@ class ScrapyUtilsTests(TestCase):
         item = loader.load_item()
         self.assertEqual(item["locality"], "Holbrook, AZ, USA")
         self.assertEqual(item["employment_type"], "Part Time")
+
+
+class CleanMarkdownTests(TestCase):
+    def test_clean_markdown(self):
+        md = 'Salary:\t  $50k ,  plus  benefits\n[Apply  here](%20https://example.com/a%20b%20%20 "Apply")'
+        self.assertEqual(
+            ExtractTextResponse._clean_markdown(md),
+            'Salary: $50k,plus benefits\n[Apply here](https://example.com/a%20b "Apply")',
+        )
+
+    def test_clean_markdown_large_input_is_linear(self):
+        # The cleaning used to rebuild the whole string once per match, which took about a minute on a ~1 MB page.
+        md = "word ,  [link](%20https://example.com/x%20)\n" * 30000
+        start = time.time()
+        cleaned = ExtractTextResponse._clean_markdown(md)
+        self.assertLess(time.time() - start, 5)
+        self.assertEqual(cleaned, "word,[link](https://example.com/x)\n" * 30000)

@@ -117,27 +117,23 @@ class ExtractTextResponse(TextResponse):
         return result
 
     @staticmethod
-    def _clean_markdown(md: str):
-        shrink = 0
-        for m in SPACE_COMMA_RE.finditer(md):
-            start = m.start() - shrink
-            end = m.end() - shrink
-            if "," in m.group():
-                md = md[:start] + "," + md[end:]
-            else:
-                md = md[:start] + " " + md[end:]
-            shrink += end - start - 1
-        shrink = 0
-        for m in MARKDOWN_LINK_RE.finditer(md):
-            if m.groups()[1] is not None:
-                start = m.start(2) - shrink
-                end = m.end(2) - shrink
-                link_orig = md[start:end]
-                link = LINK_RSTRIP_RE.sub("", link_orig)
-                link = LINK_LSTRIP_RE.sub("", link)
-                md = md[:start] + link + md[end:]
-                shrink += len(link_orig) - len(link)
-        return md
+    def _clean_space_comma(m: re.Match) -> str:
+        return "," if "," in m.group() else " "
+
+    @staticmethod
+    def _clean_link(m: re.Match) -> str:
+        whole = m.group()
+        start, end = m.start(2) - m.start(), m.end(2) - m.start()
+        link = LINK_LSTRIP_RE.sub("", LINK_RSTRIP_RE.sub("", whole[start:end]))
+        return whole[:start] + link + whole[end:]
+
+    @classmethod
+    def _clean_markdown(cls, md: str) -> str:
+        # re.sub() builds the result in one pass. Rebuilding the whole string once per match (md[:start] + ... +
+        # md[end:]) is quadratic: on a large page (a ~1 MB RSS feed has tens of thousands of matches) it took about a
+        # minute per call.
+        md = SPACE_COMMA_RE.sub(cls._clean_space_comma, md)
+        return MARKDOWN_LINK_RE.sub(cls._clean_link, md)
 
     def _text_re(
         self,
